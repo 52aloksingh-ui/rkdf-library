@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RKDF Library Management | Modern Library System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- QR Code & Scanner Libraries (offline fallback bundled) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-crest">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+            <path d="M6 6h10M6 10h10M6 14h6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">RKDF LIBRARY</span>
+          <span class="brand-subtitle">Library Management</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="home-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Discovery & Catalog</span>
+        </button>
+
+        <button class="nav-item" data-tab="register-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Register Book & QR</span>
+        </button>
+
+        <button class="nav-item" data-tab="scanner-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Scan Book QR</span>
+        </button>
+
+        <button class="nav-item" data-tab="circulation-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <path d="m9 14 2 2 4-4"></path>
+          </svg>
+          <span>Circulation & Loans</span>
+        </button>
+
+        <button class="nav-item" data-tab="manage-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>Inventory Records</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="stat-row">
+          <span>Total Volumes</span>
+          <strong id="stat-total-books">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Active Borrowings</span>
+          <strong id="stat-borrowed-books">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Available on Shelf</span>
+          <strong id="stat-available-books">0</strong>
+        </div>
+        <button id="btn-seed-data" class="btn-text-action">Reload Classical Collection</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Stage -->
+    <main class="main-content">
+      <!-- Section 1: Home Discovery & Search -->
+      <section id="home-tab" class="content-section active">
+        <header class="hero-banner">
+          <div class="hero-content">
+            <span class="hero-tag">Curated Archive & Public Repository</span>
+            <h1 class="hero-heading">Explore timeless literature, manuscripts & scientific texts</h1>
+            <p class="hero-subtext">Instant catalog search by title, author, ISBN, or thematic classification.</p>
+            
+            <div class="search-console">
+              <div class="search-input-wrapper">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="home-search-input" placeholder="Search by title, author, genre, or ISBN (e.g. 'Dune', 'Orwell', 'Philosophy')...">
+                <button id="home-search-clear" class="btn-clear hidden">&times;</button>
+              </div>
+              <div class="search-filters">
+                <button class="filter-chip active" data-genre="all">All Genres</button>
+                <button class="filter-chip" data-genre="Literature">Literature</button>
+                <button class="filter-chip" data-genre="Science">Science</button>
+                <button class="filter-chip" data-genre="Philosophy">Philosophy</button>
+                <button class="filter-chip" data-genre="History">History</button>
+                <button class="filter-chip" data-status="available">Available Only</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="catalog-container">
+          <div class="section-title-bar">
+            <div>
+              <h2 class="serif-title">Library Shelves</h2>
+              <p class="subtitle" id="catalog-count-label">Showing all volumes in archives</p>
+            </div>
+            <div class="shelf-controls">
+              <label for="sort-select">Sort by:</label>
+              <select id="sort-select" class="custom-select">
+                <option value="newest">Recently Registered</option>
+                <option value="title-asc">Title: A &rarr; Z</option>
+                <option value="author-asc">Author: A &rarr; Z</option>
+                <option value="popular">Most Borrowed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div id="books-grid" class="books-grid">
+            <!-- Dynamically populated -->
+          </div>
+          <div id="empty-search-state" class="empty-state hidden">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3>No books matched your criteria</h3>
+            <p>Try refining your query or register a new volume into the catalog.</p>
+            <button class="btn btn-outline" onclick="document.querySelector('[data-tab=\'register-tab\']').click()">Register a New Book</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Book Registration & QR Generation -->
+      <section id="register-tab" class="content-section">
+        <div class="page-header">
+          <span class="badge-kicker">Acquisitions Department</span>
+          <h1 class="serif-title">Register New Book & Generate Heritage Slip</h1>
+          <p class="subtitle">Assign catalog metadata and instantly create an archival QR code slip with print layout.</p>
+        </div>
+
+        <div class="grid-two-columns">
+          <div class="card card-form">
+            <h2 class="card-title">Book Specifications</h2>
+            <form id="book-register-form">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label for="book-title">Book Title *</label>
+                  <input type="text" id="book-title" required placeholder="e.g. The Picture of Dorian Gray">
+                </div>
+                <div class="form-group flex-1">
+                  <label for="book-edition">Edition / Year</label>
+                  <input type="text" id="book-edition" placeholder="e.g. 1st Edition, 1890">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="book-author">Author(s) *</label>
+                  <input type="text" id="book-author" required placeholder="e.g. Oscar Wilde">
+                </div>
+                <div class="form-group flex-1">
+                  <label for="book-genre">Genre / Shelf Classification *</label>
+                  <select id="book-genre" required>
+                    <option value="Literature">Literature & Fiction</option>
+                    <option value="Philosophy">Philosophy & Ethics</option>
+                    <option value="Science">Natural & Physical Sciences</option>
+                    <option value="History">History & Archaeology</option>
+                    <option value="Arts">Art, Architecture & Design</option>
+                    <option value="Technology">Computing & Modern Technology</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="book-isbn">ISBN-13 / Catalog Code *</label>
+                  <div class="input-with-button">
+                    <input type="text" id="book-isbn" required placeholder="e.g. 978-0141439570">
+                    <button type="button" id="btn-gen-isbn" class="btn btn-secondary btn-sm" title="Generate random unique ID">Generate</button>
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label for="book-shelf">Call Number / Shelf Location</label>
+                  <input type="text" id="book-shelf" placeholder="e.g. Stack B-04 / Dewey 823.8">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="book-copies">Total Volume Copies</label>
+                  <input type="number" id="book-copies" min="1" max="100" value="3">
+                </div>
+                <div class="form-group flex-1">
+                  <label for="book-cover-url">Cover Image URL (Optional)</label>
+                  <input type="url" id="book-cover-url" placeholder="https://... or leave empty for generated cover">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="book-summary">Synopsis / Archival Notes</label>
+                <textarea id="book-summary" rows="3" placeholder="Brief premise, conservation notes, or catalog summary..."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"></path>
+                  </svg>
+                  Register Book & Stamp QR
+                </button>
+                <button type="reset" class="btn btn-outline">Clear Fields</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Live QR Code Card and Print Preview -->
+          <div class="card card-preview-slip">
+            <h2 class="card-title">Book Slip & QR Preview</h2>
+            <p class="card-subtext">Real-time generated physical book plate with high-resolution vector QR code.</p>
+
+            <div id="print-book-slip" class="heritage-slip">
+              <div class="slip-stamp">ARCHIVES APPROVED</div>
+              <div class="slip-header">
+                <div class="slip-crest">RKDF LIBRARY</div>
+                <div class="slip-date" id="slip-timestamp">REG: 2026-11-26</div>
+              </div>
+
+              <div class="slip-body">
+                <h3 class="slip-title" id="slip-title">The Master and Margarita</h3>
+                <p class="slip-author" id="slip-author">by Mikhail Bulgakov</p>
+                
+                <div class="slip-details-grid">
+                  <div>
+                    <span class="slip-label">Call Location:</span>
+                    <strong id="slip-shelf">Stack A-14 / Dew 891.7</strong>
+                  </div>
+                  <div>
+                    <span class="slip-label">Catalog ID:</span>
+                    <strong id="slip-isbn" class="code-font">ATH-9780143108276</strong>
+                  </div>
+                  <div>
+                    <span class="slip-label">Classification:</span>
+                    <strong id="slip-genre">Literature</strong>
+                  </div>
+                  <div>
+                    <span class="slip-label">Copies Stored:</span>
+                    <strong id="slip-copies">2 Available</strong>
+                  </div>
+                </div>
+
+                <div class="slip-qr-container">
+                  <div id="qrcode-register-display" class="qr-target"></div>
+                  <span class="qr-caption">Scan with camera to loan or audit</span>
+                </div>
+              </div>
+
+              <div class="slip-footer">
+                <span>RKDF LIBRARY MANAGEMENT &bull; CENTRAL REPOSITORY</span>
+              </div>
+            </div>
+
+            <div class="slip-actions">
+              <button id="btn-print-slip" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Print Archival Slip & QR
+              </button>
+              <button id="btn-download-qr" class="btn btn-outline">Save QR PNG</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: QR Scanner & Lookup -->
+      <section id="scanner-tab" class="content-section">
+        <div class="page-header">
+          <span class="badge-kicker">Optical Inspection</span>
+          <h1 class="serif-title">Scan Book QR Code</h1>
+          <p class="subtitle">Point your webcam or phone camera at any book's QR slip to immediately pull up full records and loan controls.</p>
+        </div>
+
+        <div class="grid-two-columns">
+          <div class="card card-scanner">
+            <div class="scanner-toolbar">
+              <div class="scanner-status">
+                <span class="indicator-dot idle" id="scanner-dot"></span>
+                <span id="scanner-status-text">Camera Standby</span>
+              </div>
+              <div class="scanner-switchers">
+                <button id="btn-start-scanner" class="btn btn-sm btn-primary">Start Camera</button>
+                <button id="btn-stop-scanner" class="btn btn-sm btn-outline hidden">Stop</button>
+              </div>
+            </div>
+
+            <!-- Optical Video Preview Container -->
+            <div class="reader-wrapper">
+              <div id="qr-reader" class="qr-video-viewport"></div>
+              <div class="scanner-guide-box">
+                <div class="guide-corner top-left"></div>
+                <div class="guide-corner top-right"></div>
+                <div class="guide-corner bottom-left"></div>
+                <div class="guide-corner bottom-right"></div>
+                <div class="scan-laser"></div>
+              </div>
+            </div>
+
+            <!-- Manual or File fallback -->
+            <div class="scanner-fallback-area">
+              <div class="manual-input-box">
+                <label for="manual-qr-isbn">Or Enter / Paste Book Catalog ID or QR Data:</label>
+                <div class="input-with-button">
+                  <input type="text" id="manual-qr-isbn" placeholder="e.g. ATH-9780143108276 or paste scanner payload">
+                  <button id="btn-manual-lookup" class="btn btn-secondary">Inspect</button>
+                </div>
+              </div>
+
+              <div class="file-drop-strip">
+                <span>Upload QR Image File:</span>
+                <input type="file" id="qr-file-input" accept="image/*">
+              </div>
+            </div>
+          </div>
+
+          <!-- Scan Inspection Result Card -->
+          <div class="card card-scan-result">
+            <h2 class="card-title">Scanned Volume Dossier</h2>
+            <div id="scan-idle-placeholder" class="empty-state">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <h3>No Volume Scanned Yet</h3>
+              <p>Align a book QR slip in the scanner or use the manual code inspection input.</p>
+            </div>
+
+            <div id="scan-result-card" class="dossier-card hidden">
+              <div class="dossier-header">
+                <div class="dossier-badge" id="dossier-status-badge">Available</div>
+                <span class="dossier-shelf" id="dossier-shelf">Shelf B-02</span>
+              </div>
+              <div class="dossier-main">
+                <div class="dossier-cover" id="dossier-cover-container">
+                  <img id="dossier-cover" src="" alt="Book Cover">
+                </div>
+                <div class="dossier-meta">
+                  <h3 id="dossier-title">The Master and Margarita</h3>
+                  <p class="dossier-author" id="dossier-author">by Mikhail Bulgakov</p>
+                  <div class="dossier-props">
+                    <div><span>Catalog ID:</span> <strong id="dossier-id" class="code-font">-</strong></div>
+                    <div><span>Genre:</span> <strong id="dossier-genre">-</strong></div>
+                    <div><span>Total Stock:</span> <strong id="dossier-total">-</strong></div>
+                    <div><span>Available to Borrow:</span> <strong id="dossier-avail">-</strong></div>
+                    <div><span>Times Borrowed:</span> <strong id="dossier-borrow-count">0</strong></div>
+                  </div>
+                </div>
+              </div>
+              <p class="dossier-synopsis" id="dossier-summary">Synopsis description goes here...</p>
+
+              <div class="dossier-actions">
+                <button id="btn-quick-borrow" class="btn btn-primary">Borrow This Book</button>
+                <button id="btn-quick-return" class="btn btn-outline">Process Return</button>
+                <button id="btn-print-scanned-qr" class="btn btn-secondary">Reprint Slip</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Circulation & Borrow System -->
+      <section id="circulation-tab" class="content-section">
+        <div class="page-header">
+          <span class="badge-kicker">Circulation Desk</span>
+          <h1 class="serif-title">Borrow & Return Management</h1>
+          <p class="subtitle">Issue books to readers, track active loans, due dates, and record returns in real time.</p>
+        </div>
+
+        <div class="grid-two-columns">
+          <!-- Loan Dispatch Form -->
+          <div class="card card-form">
+            <h2 class="card-title">Issue Book on Loan</h2>
+            <form id="loan-dispatch-form">
+              <div class="form-group">
+                <label for="loan-book-select">Select Book to Borrow *</label>
+                <select id="loan-book-select" required>
+                  <option value="">-- Choose an available book --</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="borrower-name">Borrower Full Name *</label>
+                  <input type="text" id="borrower-name" required placeholder="e.g. Eleanor Vance">
+                </div>
+                <div class="form-group flex-1">
+                  <label for="borrower-id">Reader Library Card # / ID *</label>
+                  <input type="text" id="borrower-id" required placeholder="e.g. LIB-8924">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label for="borrower-email">Contact Email / Phone</label>
+                  <input type="text" id="borrower-email" placeholder="e.g. eleanor@archives.org">
+                </div>
+                <div class="form-group flex-1">
+                  <label for="loan-duration">Loan Duration</label>
+                  <select id="loan-duration">
+                    <option value="14">Standard 14 Days</option>
+                    <option value="7">Short-term 7 Days</option>
+                    <option value="28">Research 28 Days</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <polyline points="16 11 18 13 22 9"></polyline>
+                  </svg>
+                  Confirm & Stamp Loan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Quick Return Terminal -->
+          <div class="card">
+            <h2 class="card-title">Quick Return by Code</h2>
+            <p class="card-subtext">Process a return directly without searching through the full ledger.</p>
+            <div class="quick-return-box">
+              <label for="quick-return-input">Scan or Type Book ID / ISBN:</label>
+              <div class="input-with-button">
+                <input type="text" id="quick-return-input" placeholder="e.g. ATH-9780143108276">
+                <button id="btn-process-quick-return" class="btn btn-secondary">Accept Return</button>
+              </div>
+              <div id="quick-return-message" class="alert-box hidden"></div>
+            </div>
+
+            <div class="circulation-policy">
+              <h4>Circulation Guidelines:</h4>
+              <ul>
+                <li>Books must be inspected for binding integrity upon return.</li>
+                <li>QR codes can be reprinted if faded or torn via Inventory view.</li>
+                <li>Loans automatically update live shelf inventory.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Loans Ledger Table -->
+        <div class="card margin-top-lg">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Active Circulation Ledger</h2>
+              <p class="card-subtext">Current borrowed volumes awaiting return</p>
+            </div>
+            <div class="table-search-box">
+              <input type="text" id="loan-filter-input" placeholder="Filter by borrower, book or card...">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="loans-table">
+              <thead>
+                <tr>
+                  <th>Book Title</th>
+                  <th>Borrower</th>
+                  <th>Card #</th>
+                  <th>Issued Date</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="loans-table-body">
+                <!-- Dynamically generated rows -->
+              </tbody>
+            </table>
+          </div>
+          <div id="loans-empty" class="table-empty hidden">No active loans on record. All books rest on shelves.</div>
+        </div>
+      </section>
+
+      <!-- Section 5: All Data Management & Inventory Table -->
+      <section id="manage-tab" class="content-section">
+        <div class="page-header">
+          <span class="badge-kicker">Data Registry</span>
+          <h1 class="serif-title">Archival Inventory & Master Records</h1>
+          <p class="subtitle">Complete administrative overview of all library assets, with full-text search, live status modification, QR generation, and data export.</p>
+        </div>
+
+        <div class="card">
+          <div class="inventory-toolbar">
+            <div class="inventory-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="inventory-search-input" placeholder="Search catalog by title, author, genre, shelf, or ISBN...">
+            </div>
+
+            <div class="inventory-actions">
+              <select id="inventory-genre-filter" class="custom-select">
+                <option value="all">All Genres</option>
+                <option value="Literature">Literature</option>
+                <option value="Philosophy">Philosophy</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+                <option value="Technology">Technology</option>
+              </select>
+
+              <select id="inventory-status-filter" class="custom-select">
+                <option value="all">All Statuses</option>
+                <option value="available">Available</option>
+                <option value="borrowed">Out on Loan</option>
+              </select>
+
+              <button id="btn-export-json" class="btn btn-outline btn-sm">Export JSON</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="master-inventory-table">
+              <thead>
+                <tr>
+                  <th>Cover</th>
+                  <th>Title & Author</th>
+                  <th>Genre</th>
+                  <th>Catalog ID / ISBN</th>
+                  <th>Shelf Location</th>
+                  <th>Stock (Avail / Tot)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+          <div id="inventory-empty" class="table-empty hidden">No matching books found in inventory records.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Book Detail & QR Inspector -->
+  <div id="book-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <button class="modal-close" id="modal-close-btn">&times;</button>
+      <div class="modal-content" id="modal-content-body">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Hidden Print Container for Clean Paper Slips -->
+  <div id="print-area" class="print-only"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
